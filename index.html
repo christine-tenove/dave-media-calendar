@@ -188,17 +188,6 @@
     margin: 0 auto;
   }
 
-  .note-bar {
-    font-size: 11px;
-    color: var(--text-muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 14px;
-    margin-bottom: 18px;
-    font-style: italic;
-  }
-
   .calendar-container {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -236,7 +225,6 @@
   .month-section { border-bottom: 1px solid var(--border-light); }
   .month-section:last-child { border-bottom: none; }
 
-  /* Each week row is position:relative so we can absolutely place spanning bars */
   .week-block {
     display: grid;
     grid-template-columns: 90px repeat(7, 1fr);
@@ -304,11 +292,10 @@
   .day-cell.weekend .day-num { color: var(--text-muted); }
 
   /* ── SPANNING EVENT BARS ── */
-  /* Events are absolutely positioned over the week-block grid */
   .event-bar {
     position: absolute;
     height: 22px;
-    top: 28px; /* below day numbers */
+    top: 28px;
     border-radius: 4px;
     display: flex;
     align-items: center;
@@ -326,7 +313,6 @@
 
   .event-bar:hover { opacity: 0.88; transform: translateY(-1px); }
 
-  /* Stacking: each row of events shifts down */
   .event-bar.row-0 { top: 28px; }
   .event-bar.row-1 { top: 53px; }
   .event-bar.row-2 { top: 78px; }
@@ -504,7 +490,6 @@
 
   .delete-btn:hover { opacity: 1; }
 
-  /* Lock modal */
   .lock-modal {
     width: 340px;
     text-align: center;
@@ -548,7 +533,6 @@
     display: none;
   }
 
-  /* Event tooltip */
   .tooltip {
     position: fixed;
     background: var(--text-primary);
@@ -567,12 +551,10 @@
   .tooltip strong { display: block; font-size: 12px; margin-bottom: 2px; }
   .tooltip span { display: block; opacity: 0.75; font-size: 10.5px; }
 
-  /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-  /* Responsive */
   @media (max-width: 900px) {
     .calendar-wrap { padding: 14px; }
     .header { padding: 12px 16px; }
@@ -585,7 +567,6 @@
 </head>
 <body>
 
-<!-- Header -->
 <div class="header">
   <div class="header-left">
     <span class="header-title">Dave Media Calendar</span>
@@ -608,13 +589,11 @@
   </div>
 </div>
 
-<!-- Legend -->
 <div class="legend-bar" id="legendBar">
   <span class="legend-label">Events:</span>
   <div id="legendItems"></div>
 </div>
 
-<!-- Calendar -->
 <div class="calendar-wrap">
   <div class="calendar-container">
     <div class="day-headers">
@@ -631,10 +610,8 @@
   </div>
 </div>
 
-<!-- Tooltip -->
 <div class="tooltip" id="tooltip"></div>
 
-<!-- Lock Modal -->
 <div class="overlay" id="lockOverlay">
   <div class="modal lock-modal">
     <div class="modal-body">
@@ -648,7 +625,6 @@
   </div>
 </div>
 
-<!-- Event Form Modal -->
 <div class="overlay" id="eventOverlay">
   <div class="modal">
     <div class="modal-header">
@@ -680,7 +656,7 @@
           <option value="Keynote">Keynote</option>
           <option value="Podcast">Podcast</option>
           <option value="Appearance">Appearance</option>
-          <option value="Off-site">Off-site</option>
+          <option value="Off-line">Off-line</option>
           <option value="Multiple">Multiple</option>
           <option value="Other">Other</option>
         </select>
@@ -701,31 +677,25 @@
 </div>
 
 <script>
-// ── STATE ──────────────────────────────────────────────────────────────────
 const PASS = 'CTinfo';
 let isEditor = false;
 let currentYear = 2026;
 let editingId = null;
 let selectedColor = '#5b8dee';
 
-// Storage key per year
 function storageKey(year) { return `dmc_events_${year}`; }
-
 function loadEvents(year) {
   try { return JSON.parse(localStorage.getItem(storageKey(year)) || '[]'); } catch { return []; }
 }
-
 function saveEvents(year, events) {
   localStorage.setItem(storageKey(year), JSON.stringify(events));
 }
 
-// ── PALETTE ───────────────────────────────────────────────────────────────
 const PALETTE = [
   '#5b8dee','#e05c5c','#5dbf7e','#f5a623','#9b59b6',
   '#00b5ad','#e67e22','#1abc9c','#e84393','#607d8b'
 ];
 
-// ── YEAR SWITCH ───────────────────────────────────────────────────────────
 function setYear(y) {
   currentYear = y;
   document.querySelectorAll('.year-tab').forEach(t => t.classList.remove('active'));
@@ -734,7 +704,6 @@ function setYear(y) {
   renderLegend();
 }
 
-// ── LOCK ──────────────────────────────────────────────────────────────────
 function handleEditClick() {
   if (isEditor) { lockEditor(); }
   else { document.getElementById('lockOverlay').classList.add('active'); document.getElementById('passwordInput').focus(); }
@@ -766,7 +735,6 @@ function lockEditor() {
   renderCalendar();
 }
 
-// ── COLOR PICKER ──────────────────────────────────────────────────────────
 function buildColorPicker() {
   const cp = document.getElementById('colorPicker');
   cp.innerHTML = '';
@@ -778,7 +746,6 @@ function buildColorPicker() {
     s.onclick = () => { selectedColor = c; buildColorPicker(); };
     cp.appendChild(s);
   });
-  // Custom color
   const custom = document.createElement('div');
   custom.className = 'color-custom';
   custom.title = 'Custom color';
@@ -793,7 +760,6 @@ function buildColorPicker() {
   cp.appendChild(custom);
 }
 
-// ── MODAL ─────────────────────────────────────────────────────────────────
 function openAddModal(dateStr) {
   editingId = null;
   document.getElementById('modalTitle').textContent = 'Add Event';
@@ -868,7 +834,6 @@ function deleteEvent() {
   renderLegend();
 }
 
-// ── TOOLTIP ───────────────────────────────────────────────────────────────
 const tooltip = document.getElementById('tooltip');
 
 function showTooltip(ev_obj, mouseX, mouseY) {
@@ -898,7 +863,6 @@ function formatDateRangeShort(s, e) {
   const ds = new Date(s + 'T12:00:00');
   if (!e || e === s) return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' });
   const de = new Date(e + 'T12:00:00');
-  // Same month
   if (ds.getMonth() === de.getMonth()) {
     return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' – ' + de.getDate();
   }
@@ -912,16 +876,8 @@ function formatDateRange(s, e) {
   return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' – ' + de.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
 }
 
-// ── CALENDAR RENDER ───────────────────────────────────────────────────────
 function dateStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
-
-// Get the column index (1-7) for a date within a week-block (col 2=Sun ... col 8=Sat)
-// Returns null if date is not in this week
-function getColForDate(ds, weekDates) {
-  const idx = weekDates.indexOf(ds);
-  return idx === -1 ? null : idx + 1; // 0-based index + 1 for grid col offset (col 1 = month label)
 }
 
 function renderCalendar() {
@@ -930,12 +886,9 @@ function renderCalendar() {
   const year = currentYear;
   const events = loadEvents(year);
   const today = dateStr(new Date());
-
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-  // Pre-compute all event date ranges as sets
   events.sort((a,b) => {
-    // Sort by duration desc so longer events go on lower rows
     const aDur = a.end ? (new Date(a.end) - new Date(a.start)) : 0;
     const bDur = b.end ? (new Date(b.end) - new Date(b.start)) : 0;
     if (bDur !== aDur) return bDur - aDur;
@@ -947,8 +900,6 @@ function renderCalendar() {
     const lastDay = new Date(year, m+1, 0);
     const startDow = firstDay.getDay();
     const totalDays = lastDay.getDate();
-
-    // Build weeks
     const weeks = [];
     let week = new Array(7).fill(null);
     let dow = startDow;
@@ -963,14 +914,11 @@ function renderCalendar() {
     section.className = 'month-section';
 
     weeks.forEach((wk, wi) => {
-      // The dates present in this week
       const weekDates = wk.map(day => day === null ? null :
         `${year}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`);
-
       const block = document.createElement('div');
       block.className = 'week-block';
 
-      // Month label
       const lc = document.createElement('div');
       lc.className = 'month-label-cell';
       lc.style.gridColumn = '1';
@@ -982,22 +930,18 @@ function renderCalendar() {
       }
       block.appendChild(lc);
 
-      // Day cells
       wk.forEach((day, di) => {
         const cell = document.createElement('div');
         const isWeekend = di === 0 || di === 6;
         cell.className = 'day-cell' + (day === null ? ' empty' : '') + (isWeekend ? ' weekend' : '');
-        cell.style.gridColumn = String(di + 2); // col 2–8
-
+        cell.style.gridColumn = String(di + 2);
         if (day !== null) {
           const ds = weekDates[di];
           if (ds === today) cell.classList.add('today');
-
           const numEl = document.createElement('div');
           numEl.className = 'day-num';
           numEl.textContent = day;
           cell.appendChild(numEl);
-
           if (isEditor) {
             cell.style.cursor = 'pointer';
             cell.addEventListener('click', (e) => {
@@ -1009,59 +953,36 @@ function renderCalendar() {
         block.appendChild(cell);
       });
 
-      // ── Render spanning event bars ──
-      // Find events that intersect this week
       const validDates = weekDates.filter(Boolean);
       if (validDates.length === 0) { section.appendChild(block); return; }
       const weekStart = validDates[0];
       const weekEnd = validDates[validDates.length - 1];
 
-      // Track which row each event occupies (for stacking)
-      const rowOccupancy = {}; // colIdx -> Set of row indices used
-      const usedRows = Array(7).fill(null).map(() => []); // per col
-
-      // For each event, determine if it overlaps this week
       const weekEvents = [];
       events.forEach(ev => {
         const evStart = ev.start;
         const evEnd = ev.end || ev.start;
-        if (evEnd < weekStart || evStart > weekEnd) return; // no overlap
-
-        // Clamp to week
+        if (evEnd < weekStart || evStart > weekEnd) return;
         const clampedStart = evStart < weekStart ? weekStart : evStart;
         const clampedEnd = evEnd > weekEnd ? weekEnd : evEnd;
-
-        const startColIdx = weekDates.indexOf(clampedStart); // 0-based
-        const endColIdx = weekDates.indexOf(clampedEnd);
-
-        if (startColIdx === -1 || endColIdx === -1) {
-          // Try to find valid cols
-          let sc = weekDates.findIndex(d => d === clampedStart);
-          let ec = weekDates.findIndex(d => d === clampedEnd);
-          // If either not found, find nearest
-          if (sc === -1) sc = weekDates.findIndex(d => d !== null && d >= clampedStart) ?? 0;
-          if (ec === -1) {
-            for (let i = weekDates.length-1; i >= 0; i--) {
-              if (weekDates[i] !== null && weekDates[i] <= clampedEnd) { ec = i; break; }
-            }
+        let startColIdx = weekDates.indexOf(clampedStart);
+        let endColIdx = weekDates.indexOf(clampedEnd);
+        if (startColIdx === -1) startColIdx = weekDates.findIndex(d => d !== null && d >= clampedStart) ?? 0;
+        if (endColIdx === -1) {
+          for (let i = weekDates.length-1; i >= 0; i--) {
+            if (weekDates[i] !== null && weekDates[i] <= clampedEnd) { endColIdx = i; break; }
           }
-          if (sc === -1 || ec === -1) return;
-          weekEvents.push({ ev, startColIdx: sc, endColIdx: ec, evStart, evEnd });
-        } else {
-          weekEvents.push({ ev, startColIdx, endColIdx, evStart, evEnd });
         }
+        if (startColIdx === -1 || endColIdx === -1) return;
+        weekEvents.push({ ev, startColIdx, endColIdx, evStart, evEnd });
       });
 
-      // Assign rows (vertical stacking)
       const assignedRows = [];
-      weekEvents.forEach((we, idx) => {
-        // Find lowest available row that doesn't conflict with already-placed events in this range
+      weekEvents.forEach(we => {
         let row = 0;
         while (true) {
           const conflict = assignedRows.some(ar =>
-            ar.row === row &&
-            ar.startColIdx <= we.endColIdx &&
-            ar.endColIdx >= we.startColIdx
+            ar.row === row && ar.startColIdx <= we.endColIdx && ar.endColIdx >= we.startColIdx
           );
           if (!conflict) break;
           row++;
@@ -1069,41 +990,22 @@ function renderCalendar() {
         assignedRows.push({ ...we, row });
       });
 
-      // Adjust block min-height based on max row used
       const maxRow = assignedRows.reduce((m, ar) => Math.max(m, ar.row), -1);
-      if (maxRow >= 0) {
-        block.style.minHeight = (64 + maxRow * 25) + 'px';
-      }
+      if (maxRow >= 0) block.style.minHeight = (64 + maxRow * 25) + 'px';
 
-      // Render bars
-      assignedRows.forEach(({ ev, startColIdx, endColIdx, row, evStart, evEnd }) => {
+      assignedRows.forEach(({ ev, startColIdx, endColIdx, row }) => {
         const bar = document.createElement('div');
         bar.className = `event-bar row-${row}`;
         bar.style.background = ev.color || '#5b8dee';
         bar.style.color = getContrastColor(ev.color || '#5b8dee');
         bar.style.top = (28 + row * 25) + 'px';
-
-        // Grid col span: cols are 2-indexed (col 2 = Sun)
-        const gridColStart = startColIdx + 2;
-        const gridColEnd = endColIdx + 3; // +1 for span end
-        bar.style.gridColumn = `${gridColStart} / ${gridColEnd}`;
-
-        // Use absolute positioning via left/width calc instead of grid-column
-        // because the bar is a child of the grid (not a grid item itself)
-        // We need to position it absolutely based on cell widths
-        bar.style.gridColumn = 'unset';
         bar.style.left = `calc(90px + ${startColIdx} * ((100% - 90px) / 7) + 2px)`;
         bar.style.width = `calc(${endColIdx - startColIdx + 1} * ((100% - 90px) / 7) - 4px)`;
-
-        // Label: "Location (dates) Name, Type"
-        const showFull = evStart <= weekStart || startColIdx === weekDates.findIndex(d => d === ev.start);
         const label = buildEventLabel(ev);
         bar.textContent = label;
         bar.title = label;
-
         bar.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY));
         bar.addEventListener('mouseleave', hideTooltip);
-
         if (isEditor) {
           bar.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1111,7 +1013,6 @@ function renderCalendar() {
             openEditModal(ev.id);
           });
         }
-
         block.appendChild(bar);
       });
 
@@ -1138,7 +1039,6 @@ function getContrastColor(hex) {
   return lum > 0.55 ? '#1a1a18' : '#ffffff';
 }
 
-// ── LEGEND ────────────────────────────────────────────────────────────────
 function renderLegend() {
   const events = loadEvents(currentYear);
   const container = document.getElementById('legendItems');
@@ -1147,7 +1047,6 @@ function renderLegend() {
     container.innerHTML = '<span style="color:var(--text-muted);font-size:11px">No events yet</span>';
     return;
   }
-  // Unique events by name
   const seen = new Set();
   events.forEach(ev => {
     if (seen.has(ev.id)) return;
@@ -1163,7 +1062,6 @@ function renderLegend() {
   });
 }
 
-// Close modals on overlay click
 document.getElementById('lockOverlay').addEventListener('click', function(e) {
   if (e.target === this) { this.classList.remove('active'); document.getElementById('passwordInput').value=''; document.getElementById('lockError').style.display='none'; }
 });
@@ -1171,7 +1069,6 @@ document.getElementById('eventOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeEventModal();
 });
 
-// ── INIT ──────────────────────────────────────────────────────────────────
 renderCalendar();
 renderLegend();
 </script>
