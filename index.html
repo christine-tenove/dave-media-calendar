@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dave Media Calendar 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e8e8e4;
+    --border-light: #f0f0ec;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b65;
+    --text-muted: #a0a09a;
+    --accent: #1a1a18;
+    --today-bg: #f0ede6;
+    --today-border: #c8b99a;
+    --month-label: #3a3a36;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+    --radius: 8px;
+    --radius-sm: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .header-title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+  }
+
+  .header-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .year-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--border-light);
+    border-radius: 6px;
+    padding: 3px;
+  }
+
+  .year-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .year-tab.active {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow);
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+  }
+
+  .btn:hover { background: var(--bg); }
+
+  .btn-primary {
+    background: var(--text-primary);
+    color: white;
+    border-color: var(--text-primary);
+  }
+
+  .btn-primary:hover { background: #333; }
+
+  .lock-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .lock-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c0bab0;
+  }
+
+  .lock-dot.unlocked { background: #7cb87c; }
+
+  /* ── LEGEND ── */
+  .legend-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 28px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+
+  .legend-label { font-weight: 500; margin-right: 4px; color: var(--text-muted); }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── CALENDAR GRID ── */
+  .calendar-wrap {
+    padding: 24px 28px 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .note-bar {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  .calendar-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  /* Day headers */
+  .day-headers {
+    display: grid;
+    grid-template-columns: 90px repeat(7, 1fr);
+    border-bottom: 2px solid var(--border);
+    background: var(--bg);
+  }
+
+  .day-header-spacer { border-right: 1px solid var(--border); }
+
+  .day-header {
+    padding: 10px 0;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    border-right: 1px solid var(--border-light);
+  }
+
+  .day-header:last-child { border-right: none; }
+  .day-header.weekend { color: var(--text-muted); }
+
+  /* Month section */
+  .month-section { border-bottom: 1px solid var(--border-light); }
+  .month-section:last-child { border-bottom: none; }
+
+  /* Each week row is position:relative so we can absolutely place spanning bars */
+  .week-block {
+    display: grid;
+    grid-template-columns: 90px repeat(7, 1fr);
+    position: relative;
+    min-height: 64px;
+  }
+
+  .month-label-cell {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 14px 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg);
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 1;
+  }
+
+  .month-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--month-label);
+    white-space: nowrap;
+  }
+
+  .day-cell {
+    position: relative;
+    min-height: 64px;
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    padding: 5px 6px 24px;
+    z-index: 1;
+  }
+
+  .day-cell:last-child { border-right: none; }
+  .day-cell.empty { background: var(--bg); opacity: 0.4; }
+  .day-cell.other-month { background: var(--bg); }
+
+  .day-cell.today { background: var(--today-bg); }
+
+  .day-cell.today .day-num {
+    background: var(--text-primary);
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .day-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1;
+    display: inline-block;
+  }
+
+  .day-cell.weekend .day-num { color: var(--text-muted); }
+
+  /* ── SPANNING EVENT BARS ── */
+  /* Events are absolutely positioned over the week-block grid */
+  .event-bar {
+    position: absolute;
+    height: 22px;
+    top: 28px; /* below day numbers */
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    z-index: 10;
+    transition: opacity 0.12s, transform 0.1s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  .event-bar:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* Stacking: each row of events shifts down */
+  .event-bar.row-0 { top: 28px; }
+  .event-bar.row-1 { top: 53px; }
+  .event-bar.row-2 { top: 78px; }
+  .event-bar.row-3 { top: 103px; }
+
+  /* ── MODALS ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 200;
+    backdrop-filter: blur(2px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    width: 420px;
+    max-width: 96vw;
+    overflow: hidden;
+    animation: modalIn 0.18s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--bg);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 16px;
+    transition: background 0.1s;
+  }
+
+  .modal-close:hover { background: var(--border); }
+
+  .modal-body { padding: 18px 20px; }
+
+  .form-row { margin-bottom: 14px; }
+
+  .form-row label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .form-row input,
+  .form-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-row input:focus,
+  .form-row select:focus { border-color: var(--text-primary); }
+
+  .form-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .color-picker-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.1s, border-color 0.1s;
+    position: relative;
+  }
+
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.selected { border-color: var(--text-primary); }
+
+  .color-custom {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: 1px dashed var(--border);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .color-custom input[type="color"] {
+    position: absolute;
+    inset: -4px;
+    width: 140%;
+    height: 140%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .color-custom-visual {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .delete-btn {
+    font-size: 12px;
+    color: #c0392b;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    font-family: 'DM Sans', sans-serif;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+  }
+
+  .delete-btn:hover { opacity: 1; }
+
+  /* Lock modal */
+  .lock-modal {
+    width: 340px;
+    text-align: center;
+  }
+
+  .lock-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+
+  .lock-modal .modal-body { padding: 24px 24px 20px; }
+
+  .lock-modal p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .lock-modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    text-align: center;
+    letter-spacing: 2px;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .lock-modal input:focus { border-color: var(--text-primary); }
+
+  .lock-error {
+    font-size: 11px;
+    color: #c0392b;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  /* Event tooltip */
+  .tooltip {
+    position: fixed;
+    background: var(--text-primary);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    max-width: 220px;
+    z-index: 300;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+    display: none;
+  }
+
+  .tooltip strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .tooltip span { display: block; opacity: 0.75; font-size: 10.5px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .calendar-wrap { padding: 14px; }
+    .header { padding: 12px 16px; }
+    .legend-bar { padding: 6px 16px; }
+    .month-label-cell { padding: 0 8px; }
+    .month-name { font-size: 9px; }
+    .day-cell { min-height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <span class="header-title">Dave Media Calendar</span>
+    <span class="header-sub">Location & Availability at a Glance</span>
+  </div>
+  <div class="header-right">
+    <div class="year-tabs" id="yearTabs">
+      <button class="year-tab" onclick="setYear(2025)" id="tab2025">2025</button>
+      <button class="year-tab active" onclick="setYear(2026)" id="tab2026">2026</button>
+      <button class="year-tab" onclick="setYear(2027)" id="tab2027">2027</button>
+    </div>
+    <div class="lock-indicator" id="lockIndicator">
+      <div class="lock-dot" id="lockDot"></div>
+      <span id="lockLabel">View only</span>
+    </div>
+    <button class="btn" id="editBtn" onclick="handleEditClick()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5L14.5 4.5L5.5 13.5H2.5V10.5L11.5 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span id="editBtnLabel">Edit</span>
+    </button>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend-bar" id="legendBar">
+  <span class="legend-label">Events:</span>
+  <div id="legendItems"></div>
+</div>
+
+<!-- Calendar -->
+<div class="calendar-wrap">
+  <div class="calendar-container">
+    <div class="day-headers">
+      <div class="day-header-spacer"></div>
+      <div class="day-header weekend">Sun</div>
+      <div class="day-header">Mon</div>
+      <div class="day-header">Tue</div>
+      <div class="day-header">Wed</div>
+      <div class="day-header">Thu</div>
+      <div class="day-header">Fri</div>
+      <div class="day-header weekend">Sat</div>
+    </div>
+    <div id="calendarBody"></div>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Lock Modal -->
+<div class="overlay" id="lockOverlay">
+  <div class="modal lock-modal">
+    <div class="modal-body">
+      <div class="lock-icon">🔒</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Editor Access</div>
+      <p>Enter the password to unlock editing.</p>
+      <input type="password" id="passwordInput" placeholder="Password" onkeydown="if(event.key==='Enter')submitPassword()">
+      <div class="lock-error" id="lockError">Incorrect password. Try again.</div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitPassword()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Form Modal -->
+<div class="overlay" id="eventOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Event</div>
+      <button class="modal-close" onclick="closeEventModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Event Name</label>
+        <input type="text" id="fName" placeholder="e.g. The Tim Ferriss Show">
+      </div>
+      <div class="form-row">
+        <label>Location</label>
+        <input type="text" id="fLocation" placeholder="e.g. New York, NY">
+      </div>
+      <div class="form-row form-dates">
+        <div>
+          <label>Start Date</label>
+          <input type="date" id="fStart">
+        </div>
+        <div>
+          <label>End Date <span style="font-weight:400;opacity:0.6">(optional)</span></label>
+          <input type="date" id="fEnd">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Type</label>
+        <select id="fType">
+          <option value="Keynote">Keynote</option>
+          <option value="Podcast">Podcast</option>
+          <option value="Appearance">Appearance</option>
+          <option value="Off-site">Off-site</option>
+          <option value="Multiple">Multiple</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Color</label>
+        <div class="color-picker-row" id="colorPicker"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="delete-btn" id="deleteBtn" onclick="deleteEvent()" style="display:none">Delete event</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn" onclick="closeEventModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEvent()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const PASS = 'CTinfo';
+let isEditor = false;
+let currentYear = 2026;
+let editingId = null;
+let selectedColor = '#5b8dee';
+
+// Storage key per year
+function storageKey(year) { return `dmc_events_${year}`; }
+
+function loadEvents(year) {
+  try { return JSON.parse(localStorage.getItem(storageKey(year)) || '[]'); } catch { return []; }
+}
+
+function saveEvents(year, events) {
+  localStorage.setItem(storageKey(year), JSON.stringify(events));
+}
+
+// ── PALETTE ───────────────────────────────────────────────────────────────
+const PALETTE = [
+  '#5b8dee','#e05c5c','#5dbf7e','#f5a623','#9b59b6',
+  '#00b5ad','#e67e22','#1abc9c','#e84393','#607d8b'
+];
+
+// ── YEAR SWITCH ───────────────────────────────────────────────────────────
+function setYear(y) {
+  currentYear = y;
+  document.querySelectorAll('.year-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab'+y).classList.add('active');
+  renderCalendar();
+  renderLegend();
+}
+
+// ── LOCK ──────────────────────────────────────────────────────────────────
+function handleEditClick() {
+  if (isEditor) { lockEditor(); }
+  else { document.getElementById('lockOverlay').classList.add('active'); document.getElementById('passwordInput').focus(); }
+}
+
+function submitPassword() {
+  const val = document.getElementById('passwordInput').value;
+  if (val === PASS) {
+    isEditor = true;
+    document.getElementById('lockOverlay').classList.remove('active');
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('lockError').style.display = 'none';
+    document.getElementById('lockDot').classList.add('unlocked');
+    document.getElementById('lockLabel').textContent = 'Editing';
+    document.getElementById('editBtnLabel').textContent = 'Lock';
+    renderCalendar();
+  } else {
+    document.getElementById('lockError').style.display = 'block';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').focus();
+  }
+}
+
+function lockEditor() {
+  isEditor = false;
+  document.getElementById('lockDot').classList.remove('unlocked');
+  document.getElementById('lockLabel').textContent = 'View only';
+  document.getElementById('editBtnLabel').textContent = 'Edit';
+  renderCalendar();
+}
+
+// ── COLOR PICKER ──────────────────────────────────────────────────────────
+function buildColorPicker() {
+  const cp = document.getElementById('colorPicker');
+  cp.innerHTML = '';
+  PALETTE.forEach(c => {
+    const s = document.createElement('div');
+    s.className = 'color-swatch' + (selectedColor === c ? ' selected' : '');
+    s.style.background = c;
+    s.title = c;
+    s.onclick = () => { selectedColor = c; buildColorPicker(); };
+    cp.appendChild(s);
+  });
+  // Custom color
+  const custom = document.createElement('div');
+  custom.className = 'color-custom';
+  custom.title = 'Custom color';
+  custom.innerHTML = `<input type="color" id="customColorInput" value="${(!PALETTE.includes(selectedColor)) ? selectedColor : '#aabbcc'}">
+    <div class="color-custom-visual" style="background:${(!PALETTE.includes(selectedColor) ? selectedColor : 'transparent')}">
+      ${PALETTE.includes(selectedColor) ? '+' : ''}
+    </div>`;
+  custom.querySelector('input').addEventListener('input', function() {
+    selectedColor = this.value;
+    buildColorPicker();
+  });
+  cp.appendChild(custom);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function openAddModal(dateStr) {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add Event';
+  document.getElementById('fName').value = '';
+  document.getElementById('fLocation').value = '';
+  document.getElementById('fStart').value = dateStr || '';
+  document.getElementById('fEnd').value = '';
+  document.getElementById('fType').value = 'Keynote';
+  document.getElementById('deleteBtn').style.display = 'none';
+  selectedColor = PALETTE[0];
+  buildColorPicker();
+  document.getElementById('eventOverlay').classList.add('active');
+  setTimeout(() => document.getElementById('fName').focus(), 60);
+}
+
+function openEditModal(id) {
+  const events = loadEvents(currentYear);
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Event';
+  document.getElementById('fName').value = ev.name;
+  document.getElementById('fLocation').value = ev.location || '';
+  document.getElementById('fStart').value = ev.start;
+  document.getElementById('fEnd').value = ev.end || '';
+  document.getElementById('fType').value = ev.type || 'Keynote';
+  document.getElementById('deleteBtn').style.display = 'block';
+  selectedColor = ev.color || PALETTE[0];
+  buildColorPicker();
+  document.getElementById('eventOverlay').classList.add('active');
+}
+
+function closeEventModal() {
+  document.getElementById('eventOverlay').classList.remove('active');
+  editingId = null;
+}
+
+function saveEvent() {
+  const name = document.getElementById('fName').value.trim();
+  const start = document.getElementById('fStart').value;
+  if (!name || !start) { alert('Event name and start date are required.'); return; }
+  const events = loadEvents(currentYear);
+  const ev = {
+    id: editingId || Date.now().toString(),
+    name,
+    location: document.getElementById('fLocation').value.trim(),
+    start,
+    end: document.getElementById('fEnd').value || null,
+    type: document.getElementById('fType').value,
+    color: selectedColor
+  };
+  if (editingId) {
+    const idx = events.findIndex(e => e.id === editingId);
+    if (idx !== -1) events[idx] = ev;
+  } else {
+    events.push(ev);
+  }
+  saveEvents(currentYear, events);
+  closeEventModal();
+  renderCalendar();
+  renderLegend();
+}
+
+function deleteEvent() {
+  if (!editingId) return;
+  if (!confirm('Delete this event?')) return;
+  let events = loadEvents(currentYear);
+  events = events.filter(e => e.id !== editingId);
+  saveEvents(currentYear, events);
+  closeEventModal();
+  renderCalendar();
+  renderLegend();
+}
+
+// ── TOOLTIP ───────────────────────────────────────────────────────────────
+const tooltip = document.getElementById('tooltip');
+
+function showTooltip(ev_obj, mouseX, mouseY) {
+  tooltip.innerHTML = `<strong>${ev_obj.name}</strong>
+    <span>${ev_obj.type}${ev_obj.location ? ' · ' + ev_obj.location : ''}</span>
+    <span>${formatDateRange(ev_obj.start, ev_obj.end)}</span>`;
+  tooltip.style.display = 'block';
+  positionTooltip(mouseX, mouseY);
+}
+
+function positionTooltip(x, y) {
+  const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  let tx = x + 12, ty = y - 10;
+  if (tx + tw > window.innerWidth - 10) tx = x - tw - 10;
+  if (ty + th > window.innerHeight - 10) ty = y - th - 6;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+}
+
+function hideTooltip() { tooltip.style.display = 'none'; }
+
+document.addEventListener('mousemove', e => {
+  if (tooltip.style.display === 'block') positionTooltip(e.clientX, e.clientY);
+});
+
+function formatDateRangeShort(s, e) {
+  const ds = new Date(s + 'T12:00:00');
+  if (!e || e === s) return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const de = new Date(e + 'T12:00:00');
+  // Same month
+  if (ds.getMonth() === de.getMonth()) {
+    return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' – ' + de.getDate();
+  }
+  return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' – ' + de.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+}
+
+function formatDateRange(s, e) {
+  const ds = new Date(s + 'T12:00:00');
+  if (!e || e === s) return ds.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  const de = new Date(e + 'T12:00:00');
+  return ds.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' – ' + de.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+// ── CALENDAR RENDER ───────────────────────────────────────────────────────
+function dateStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// Get the column index (1-7) for a date within a week-block (col 2=Sun ... col 8=Sat)
+// Returns null if date is not in this week
+function getColForDate(ds, weekDates) {
+  const idx = weekDates.indexOf(ds);
+  return idx === -1 ? null : idx + 1; // 0-based index + 1 for grid col offset (col 1 = month label)
+}
+
+function renderCalendar() {
+  const body = document.getElementById('calendarBody');
+  body.innerHTML = '';
+  const year = currentYear;
+  const events = loadEvents(year);
+  const today = dateStr(new Date());
+
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // Pre-compute all event date ranges as sets
+  events.sort((a,b) => {
+    // Sort by duration desc so longer events go on lower rows
+    const aDur = a.end ? (new Date(a.end) - new Date(a.start)) : 0;
+    const bDur = b.end ? (new Date(b.end) - new Date(b.start)) : 0;
+    if (bDur !== aDur) return bDur - aDur;
+    return a.start.localeCompare(b.start);
+  });
+
+  for (let m = 0; m < 12; m++) {
+    const firstDay = new Date(year, m, 1);
+    const lastDay = new Date(year, m+1, 0);
+    const startDow = firstDay.getDay();
+    const totalDays = lastDay.getDate();
+
+    // Build weeks
+    const weeks = [];
+    let week = new Array(7).fill(null);
+    let dow = startDow;
+    for (let day = 1; day <= totalDays; day++) {
+      week[dow] = day;
+      dow++;
+      if (dow === 7) { weeks.push(week); week = new Array(7).fill(null); dow = 0; }
+    }
+    if (dow > 0) weeks.push(week);
+
+    const section = document.createElement('div');
+    section.className = 'month-section';
+
+    weeks.forEach((wk, wi) => {
+      // The dates present in this week
+      const weekDates = wk.map(day => day === null ? null :
+        `${year}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`);
+
+      const block = document.createElement('div');
+      block.className = 'week-block';
+
+      // Month label
+      const lc = document.createElement('div');
+      lc.className = 'month-label-cell';
+      lc.style.gridColumn = '1';
+      if (wi === 0) {
+        const mn = document.createElement('div');
+        mn.className = 'month-name';
+        mn.textContent = MONTHS[m];
+        lc.appendChild(mn);
+      }
+      block.appendChild(lc);
+
+      // Day cells
+      wk.forEach((day, di) => {
+        const cell = document.createElement('div');
+        const isWeekend = di === 0 || di === 6;
+        cell.className = 'day-cell' + (day === null ? ' empty' : '') + (isWeekend ? ' weekend' : '');
+        cell.style.gridColumn = String(di + 2); // col 2–8
+
+        if (day !== null) {
+          const ds = weekDates[di];
+          if (ds === today) cell.classList.add('today');
+
+          const numEl = document.createElement('div');
+          numEl.className = 'day-num';
+          numEl.textContent = day;
+          cell.appendChild(numEl);
+
+          if (isEditor) {
+            cell.style.cursor = 'pointer';
+            cell.addEventListener('click', (e) => {
+              if (e.target.closest('.event-bar')) return;
+              openAddModal(ds);
+            });
+          }
+        }
+        block.appendChild(cell);
+      });
+
+      // ── Render spanning event bars ──
+      // Find events that intersect this week
+      const validDates = weekDates.filter(Boolean);
+      if (validDates.length === 0) { section.appendChild(block); return; }
+      const weekStart = validDates[0];
+      const weekEnd = validDates[validDates.length - 1];
+
+      // Track which row each event occupies (for stacking)
+      const rowOccupancy = {}; // colIdx -> Set of row indices used
+      const usedRows = Array(7).fill(null).map(() => []); // per col
+
+      // For each event, determine if it overlaps this week
+      const weekEvents = [];
+      events.forEach(ev => {
+        const evStart = ev.start;
+        const evEnd = ev.end || ev.start;
+        if (evEnd < weekStart || evStart > weekEnd) return; // no overlap
+
+        // Clamp to week
+        const clampedStart = evStart < weekStart ? weekStart : evStart;
+        const clampedEnd = evEnd > weekEnd ? weekEnd : evEnd;
+
+        const startColIdx = weekDates.indexOf(clampedStart); // 0-based
+        const endColIdx = weekDates.indexOf(clampedEnd);
+
+        if (startColIdx === -1 || endColIdx === -1) {
+          // Try to find valid cols
+          let sc = weekDates.findIndex(d => d === clampedStart);
+          let ec = weekDates.findIndex(d => d === clampedEnd);
+          // If either not found, find nearest
+          if (sc === -1) sc = weekDates.findIndex(d => d !== null && d >= clampedStart) ?? 0;
+          if (ec === -1) {
+            for (let i = weekDates.length-1; i >= 0; i--) {
+              if (weekDates[i] !== null && weekDates[i] <= clampedEnd) { ec = i; break; }
+            }
+          }
+          if (sc === -1 || ec === -1) return;
+          weekEvents.push({ ev, startColIdx: sc, endColIdx: ec, evStart, evEnd });
+        } else {
+          weekEvents.push({ ev, startColIdx, endColIdx, evStart, evEnd });
+        }
+      });
+
+      // Assign rows (vertical stacking)
+      const assignedRows = [];
+      weekEvents.forEach((we, idx) => {
+        // Find lowest available row that doesn't conflict with already-placed events in this range
+        let row = 0;
+        while (true) {
+          const conflict = assignedRows.some(ar =>
+            ar.row === row &&
+            ar.startColIdx <= we.endColIdx &&
+            ar.endColIdx >= we.startColIdx
+          );
+          if (!conflict) break;
+          row++;
+        }
+        assignedRows.push({ ...we, row });
+      });
+
+      // Adjust block min-height based on max row used
+      const maxRow = assignedRows.reduce((m, ar) => Math.max(m, ar.row), -1);
+      if (maxRow >= 0) {
+        block.style.minHeight = (64 + maxRow * 25) + 'px';
+      }
+
+      // Render bars
+      assignedRows.forEach(({ ev, startColIdx, endColIdx, row, evStart, evEnd }) => {
+        const bar = document.createElement('div');
+        bar.className = `event-bar row-${row}`;
+        bar.style.background = ev.color || '#5b8dee';
+        bar.style.color = getContrastColor(ev.color || '#5b8dee');
+        bar.style.top = (28 + row * 25) + 'px';
+
+        // Grid col span: cols are 2-indexed (col 2 = Sun)
+        const gridColStart = startColIdx + 2;
+        const gridColEnd = endColIdx + 3; // +1 for span end
+        bar.style.gridColumn = `${gridColStart} / ${gridColEnd}`;
+
+        // Use absolute positioning via left/width calc instead of grid-column
+        // because the bar is a child of the grid (not a grid item itself)
+        // We need to position it absolutely based on cell widths
+        bar.style.gridColumn = 'unset';
+        bar.style.left = `calc(90px + ${startColIdx} * ((100% - 90px) / 7) + 2px)`;
+        bar.style.width = `calc(${endColIdx - startColIdx + 1} * ((100% - 90px) / 7) - 4px)`;
+
+        // Label: "Location (dates) Name, Type"
+        const showFull = evStart <= weekStart || startColIdx === weekDates.findIndex(d => d === ev.start);
+        const label = buildEventLabel(ev);
+        bar.textContent = label;
+        bar.title = label;
+
+        bar.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY));
+        bar.addEventListener('mouseleave', hideTooltip);
+
+        if (isEditor) {
+          bar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideTooltip();
+            openEditModal(ev.id);
+          });
+        }
+
+        block.appendChild(bar);
+      });
+
+      section.appendChild(block);
+    });
+
+    body.appendChild(section);
+  }
+}
+
+function buildEventLabel(ev) {
+  const parts = [];
+  if (ev.location) parts.push(ev.location);
+  const dateRange = formatDateRangeShort(ev.start, ev.end);
+  if (dateRange) parts.push(`(${dateRange})`);
+  if (ev.name) parts.push(ev.name);
+  if (ev.type) parts.push(ev.type);
+  return parts.join(' · ');
+}
+
+function getContrastColor(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const lum = (0.299*r + 0.587*g + 0.114*b)/255;
+  return lum > 0.55 ? '#1a1a18' : '#ffffff';
+}
+
+// ── LEGEND ────────────────────────────────────────────────────────────────
+function renderLegend() {
+  const events = loadEvents(currentYear);
+  const container = document.getElementById('legendItems');
+  container.innerHTML = '';
+  if (events.length === 0) {
+    container.innerHTML = '<span style="color:var(--text-muted);font-size:11px">No events yet</span>';
+    return;
+  }
+  // Unique events by name
+  const seen = new Set();
+  events.forEach(ev => {
+    if (seen.has(ev.id)) return;
+    seen.add(ev.id);
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.style.display = 'inline-flex';
+    item.style.marginRight = '4px';
+    item.innerHTML = `<div class="legend-dot" style="background:${ev.color||'#5b8dee'}"></div>
+      <span style="font-size:13px;color:var(--text-secondary)">${ev.name}${ev.location ? ' · '+ev.location : ''}</span>
+      <span style="font-size:12px;color:var(--text-muted);margin-left:4px">${ev.type}</span>`;
+    container.appendChild(item);
+  });
+}
+
+// Close modals on overlay click
+document.getElementById('lockOverlay').addEventListener('click', function(e) {
+  if (e.target === this) { this.classList.remove('active'); document.getElementById('passwordInput').value=''; document.getElementById('lockError').style.display='none'; }
+});
+document.getElementById('eventOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeEventModal();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderCalendar();
+renderLegend();
+</script>
+</body>
+</html>
